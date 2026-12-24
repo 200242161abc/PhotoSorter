@@ -1,0 +1,29 @@
+name: PhotoSorter
+options:
+  bundleIdPrefix: com.photosorter
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+targets:
+  PhotoSorter:
+    type: application
+    platform: iOS
+    sources:
+      - path: PhotoSorter
+    info:
+      path: PhotoSorter/Info.plist
+      properties:
+        CFBundleDisplayName: "照片整理"
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        NSPhotoLibraryUsageDescription: "用于把相册照片按截图、下载图、拍摄照片分类整理与清理"
+        NSPhotoLibraryAddUsageDescription: "用于将确认删除的照片从系统相册移除"
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.photosorter.app
+      SWIFT_VERSION: "5.0"
+      TARGETED_DEVICE_FAMILY: ["1", "2"]
+      IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+      CODE_SIGN_STYLE: Automatic
+      ENABLE_BITCODE: NO
