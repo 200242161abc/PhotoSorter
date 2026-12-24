@@ -1,0 +1,49 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Archive (unsigned)
+        run: |
+          xcodebuild archive \
+            -project PhotoSorter.xcodeproj \
+            -scheme PhotoSorter \
+            -configuration Release \
+            -archivePath build/PhotoSorter.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            SWIFT_COMPILATION_MODE=wholemodule
+
+      - name: Pack IPA
+        run: |
+          APP_PATH="build/PhotoSorter.xcarchive/Products/Applications/PhotoSorter.app"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -q PhotoSorter.ipa Payload
+          ls -lh PhotoSorter.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhotoSorter-unsigned-ipa
+          path: PhotoSorter.ipa
+          retention-days: 14
