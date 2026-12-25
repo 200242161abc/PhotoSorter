@@ -20,8 +20,8 @@ struct SettingsView: View {
                     Picker("保留天数", selection: Binding(
                         get: { store.settings.recycleDays },
                         set: { store.setRecycleDays($0) })) {
-                        ForEach(recycleOptions, id: \.days) { opt in
-                            Text(opt.label).tag(opt.days)
+                        ForEach(recycleOptions.indices, id: \.self) { i in
+                            Text(recycleOptions[i].label).tag(recycleOptions[i].days)
                         }
                     }
                     .pickerStyle(.segmented)
