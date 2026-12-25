@@ -1,49 +1,55 @@
-name: Build IPA
+name: Build unsigned IPA
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]
+  workflow_dispatch:
 
 jobs:
-  build-ipa:
-    runs-on: macos-latest
+  build:
+    runs-on: macos-15
     timeout-minutes: 30
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Show Xcode version
+        run: xcodebuild -version
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Archive (unsigned)
+      - name: Generate project
         run: |
-          xcodebuild archive \
+          xcodegen generate
+          xcodebuild -list -project PhotoSorter.xcodeproj
+
+      - name: Build (no code signing)
+        run: |
+          xcodebuild \
             -project PhotoSorter.xcodeproj \
             -scheme PhotoSorter \
+            -sdk iphoneos \
             -configuration Release \
-            -archivePath build/PhotoSorter.xcarchive \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" \
-            SWIFT_COMPILATION_MODE=wholemodule
+            CODE_SIGN_ENTITLEMENTS="" \
+            build
 
-      - name: Pack IPA
+      - name: Package into IPA
         run: |
-          APP_PATH="build/PhotoSorter.xcarchive/Products/Applications/PhotoSorter.app"
           mkdir -p Payload
-          cp -R "$APP_PATH" Payload/
-          zip -r -q PhotoSorter.ipa Payload
-          ls -lh PhotoSorter.ipa
+          cp -R build/Build/Products/Release-iphoneos/PhotoSorter.app Payload/
+          zip -qry PhotoSorter-unsigned.ipa Payload
+          ls -lh PhotoSorter-unsigned.ipa
 
-      - name: Upload IPA artifact
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: PhotoSorter-unsigned-ipa
-          path: PhotoSorter.ipa
-          retention-days: 14
+          path: PhotoSorter-unsigned.ipa
+          if-no-files-found: error
